@@ -1,5 +1,9 @@
 # InterviewPrep AI
 
+**[Open the live demo](https://interviewprep-ai-d27m.onrender.com/)** | [API health](https://interviewprep-ai-d27m.onrender.com/api/health)
+
+The first visit after a period of inactivity may take a minute while Render starts the service.
+
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/darshan-s-gowda/InterviewPrep-AI)
 
 Practice a job interview in English, Hindi, or Kannada. Choose a role, answer questions by voice or text, and review a suggested answer alongside your own. The app saves scored responses so you can revisit feedback and track progress across sessions.
