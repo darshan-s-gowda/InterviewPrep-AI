@@ -88,17 +88,24 @@ def upload_resume():
     file_size = os.path.getsize(filepath)
     
     # Extract text from PDF for AI analysis
-    resume_text = extract_text_from_pdf(filepath)
+    try:
+        resume_text = extract_text_from_pdf(filepath)
+    finally:
+        if os.getenv("DISCARD_RESUME_FILES") == "true":
+            os.remove(filepath)
+            filepath = ""
     
     if not resume_text or len(resume_text) < 50:
-        os.remove(filepath)
+        if filepath:
+            os.remove(filepath)
         return jsonify({"error": "Could not read text from PDF. Please ensure it's not a scanned image."}), 400
     
     # Send to OpenRouter for analysis
     analysis = analyze_resume(resume_text, target_role)
     
     if analysis is None:
-        os.remove(filepath)
+        if filepath:
+            os.remove(filepath)
         return jsonify({"error": "Resume analysis unavailable. Please try again later."}), 503
 
     # Save resume record to database

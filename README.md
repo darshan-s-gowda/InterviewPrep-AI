@@ -1,5 +1,7 @@
 # InterviewPrep AI
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/darshan-s-gowda/InterviewPrep-AI)
+
 Practice a job interview in English, Hindi, or Kannada. Choose a role, answer questions by voice or text, and review a suggested answer alongside your own. The app saves scored responses so you can revisit feedback and track progress across sessions.
 
 [Quick start](#quick-start) / [First interview](#first-interview) / [Configuration](#configuration) / [API](#api) / [Testing](#testing) / [Deployment](#deployment) / [Project notes](#project-notes)
@@ -73,7 +75,7 @@ Open [localhost:5173](http://localhost:5173) and register an account. Leave `VIT
 
 Use a PDF with selectable text. The server limits the entire upload request to 16 MiB and requires at least 50 extracted characters. Image-only scans need text recognition before upload.
 
-The backend sends up to the first 3,000 characters of extracted resume text to the model through OpenRouter. Interview evaluation also sends the question, role and submitted answer. Remove sensitive details before uploading or answering. Successful uploads are stored on the server, and analysis results are saved in the database.
+The backend sends up to the first 3,000 characters of extracted resume text to the model through OpenRouter. Interview evaluation also sends the question, role and submitted answer. Remove sensitive details before uploading or answering. Local development retains successful uploads. The Render blueprint removes the PDF after text extraction, and analysis results are saved in the database.
 
 ## Configuration
 
@@ -144,9 +146,15 @@ The [workflow tests](backend/tests/test_workflows.py) use an in-memory database,
 
 ## Deployment
 
-- **Backend** - [render.yaml](render.yaml) configures a Python service rooted at `backend`. Supply `OPENROUTER_API_KEY`, `DATABASE_URL` and `FRONTEND_URL`. Use a persistent PostgreSQL database, a private persistent directory for `UPLOAD_FOLDER` and `FLASK_DEBUG=False`. The blueprint generates the two application secrets.
-- **Frontend** - Use `frontend` as the project root. [vercel.json](frontend/vercel.json) builds with `npm run build`, serves `dist` and routes direct page visits to the React app. Set `VITE_API_URL` to the deployed API base, such as `https://api.example.com/api`, before building.
-- **Check the connection** - Confirm the backend allows the exact deployed frontend origin. Test health, login and a scored answer, then refresh the session report.
+The [Render blueprint](render.yaml) runs the React build and Flask API together using the [Dockerfile](Dockerfile). No separate frontend host is required.
+
+1. [Deploy this repository on Render](https://render.com/deploy?repo=https://github.com/darshan-s-gowda/InterviewPrep-AI). Connect GitHub if prompted.
+2. Confirm both the web service and PostgreSQL database show the Free plan. Set OPENROUTER_API_KEY in Render using a dedicated key. The blueprint selects [OpenRouter's free model router](https://openrouter.ai/openrouter/free). Availability and rate limits vary.
+3. Apply the blueprint. Once the service is live, open its assigned URL and check /api/health, registration, a scored answer and a report refresh.
+
+**Demo lifetime** - [Render's free tier](https://render.com/docs/free) sleeps after inactivity. The free database expires after 30 days. Export data before expiry or switch DATABASE_URL to a persistent database. Local data is never copied into the image. Uploaded PDFs are discarded after extraction on Render. The database retains analysis results.
+
+For separate hosting, [vercel.json](frontend/vercel.json) supports deploying the frontend directory. Set VITE_API_URL to the API origin followed by /api before building, and set FRONTEND_URL on Flask to the exact frontend origin.
 
 ## Project notes
 

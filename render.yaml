@@ -1,22 +1,27 @@
 services:
   - type: web
-    name: interviewprep-ai-backend
-    env: python
-    rootDir: backend
-    buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn "app:create_app()" --bind 0.0.0.0:$PORT
+    name: interviewprep-ai
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
     envVars:
       - key: OPENROUTER_API_KEY
         sync: false
       - key: OPENROUTER_MODEL
-        value: openai/gpt-4o-mini
+        value: openrouter/free
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: interviewprep-db
+          property: connectionString
       - key: SECRET_KEY
         generateValue: true
       - key: JWT_SECRET_KEY
         generateValue: true
       - key: FLASK_DEBUG
-        value: False
-      - key: FRONTEND_URL
-        sync: false
+        value: "False"
+      - key: DISCARD_RESUME_FILES
+        value: "true"
+
+databases:
+  - name: interviewprep-db
+    plan: free

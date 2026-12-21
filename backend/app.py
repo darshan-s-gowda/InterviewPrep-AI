@@ -3,7 +3,7 @@ InterviewPrep AI Agent - Main Flask Application
 UN SDG 8: Decent Work and Economic Growth
 """
 
-from flask import Flask
+from flask import Flask, abort, send_from_directory
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager
 from datetime import timedelta
@@ -41,6 +41,10 @@ def create_app():
     app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv(
         "DATABASE_URL", "sqlite:///interviewprep.db"
     )
+    if app.config["SQLALCHEMY_DATABASE_URI"].startswith("postgres://"):
+        app.config["SQLALCHEMY_DATABASE_URI"] = app.config["SQLALCHEMY_DATABASE_URI"].replace(
+            "postgres://", "postgresql://", 1
+        )
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False  # Disable overhead tracking
 
     # JWT (JSON Web Token) configuration for authentication
@@ -92,6 +96,18 @@ def create_app():
     def health_check():
         """Simple endpoint to verify the API is running."""
         return {"status": "healthy", "message": "InterviewPrep AI API is running! 🚀"}
+
+    # The container serves the Vite build and API on the same origin.
+    dist = os.getenv("FRONTEND_DIST")
+    if dist:
+        @app.get("/")
+        @app.get("/<path:path>")
+        def frontend(path=""):
+            if path == "api" or path.startswith("api/"):
+                abort(404)
+            if path.startswith("assets/") or "." in path.rsplit("/", 1)[-1]:
+                return send_from_directory(dist, path)
+            return send_from_directory(dist, "index.html", max_age=0)
 
     return app
 
