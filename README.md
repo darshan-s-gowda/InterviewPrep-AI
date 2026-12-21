@@ -1,553 +1,172 @@
-# 🎯 InterviewPrep AI Agent
+# InterviewPrep AI
 
-> **UN SDG 8 — Decent Work and Economic Growth**
-> An AI-powered mock interview platform for students and job seekers, built with React + Flask + OpenRouter.
+Practice a job interview in English, Hindi, or Kannada. Choose a role, answer questions by voice or text, and review a suggested answer alongside your own. The app saves scored responses so you can revisit feedback and track progress across sessions.
 
----
+[Quick start](#quick-start) / [First interview](#first-interview) / [Configuration](#configuration) / [API](#api) / [Testing](#testing) / [Deployment](#deployment) / [Project notes](#project-notes)
 
-## 📋 Table of Contents
-1. [Project Overview](#-project-overview)
-2. [Architecture](#-architecture)
-3. [Tech Stack](#-tech-stack)
-4. [Folder Structure](#-folder-structure)
-5. [Features](#-features)
-6. [Quick Start (Windows 11)](#-quick-start-windows-11)
-7. [API Routes](#-api-routes)
-8. [Database Schema](#-database-schema)
-9. [Deployment](#-deployment)
-10. [Testing](#-testing)
-11. [Workflow](#-workflow)
-12. [Viva Q&A](#-viva-qa)
-13. [Lean Canvas](#-lean-canvas)
-14. [Concept Note](#-concept-note)
+## What you can do
 
----
+| Task | Options |
+| --- | --- |
+| Set up a mock interview | Choose a preset or custom role, technical, behavioral or HR questions, three difficulty levels, and 3, 5, 7 or 10 questions. |
+| Practice speaking | Listen to a question or dictate an answer in a supported browser. You can also type. |
+| Review a session | See scores out of 100, strengths, areas to improve and suggested answers. Download a PDF report. |
+| Track progress | Compare scores over time, review performance by category and check your practice streak. |
+| Check a resume | Upload a text-based PDF and optionally specify a target role to review skills, gaps and suggested changes. |
 
-## 🌟 Project Overview
+## Quick start
 
-InterviewPrep AI Agent is a full-stack web application that democratizes interview preparation by giving every job seeker access to an AI-powered interview coach. Users can:
+Use Git, Python 3.11 and Node.js 22 with npm. The commands below use Windows PowerShell. For AI evaluation, create an [OpenRouter API key](https://openrouter.ai/keys). Model requests may incur charges.
 
-- **Practice** mock interviews with AI-generated questions tailored to their job role
-- **Get instant feedback** — score, strengths, weaknesses, and model answers powered by OpenRouter
-- **Analyze resumes** with AI to improve ATS compatibility and get improvement suggestions
-- **Track progress** with beautiful analytics dashboards and downloadable PDF reports
-- **Practice in multiple languages** — English, Hindi, and Kannada
-
----
-
-## 🏗 Architecture
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                        CLIENT LAYER                         │
-│  React 18 + Vite + Tailwind CSS + Framer Motion + Recharts  │
-│  React Router v6 · Axios · jsPDF · react-hot-toast          │
-└──────────────────────────┬──────────────────────────────────┘
-                           │  HTTPS / REST API (JWT Bearer)
-┌──────────────────────────▼──────────────────────────────────┐
-│                       API LAYER (Flask)                      │
-│  /api/auth  /api/interview  /api/resume  /api/analytics      │
-│  Flask-JWT-Extended · Flask-CORS · Werkzeug                  │
-└──────────────────────────┬──────────────────────────────────┘
-                           │
-          ┌────────────────┼────────────────┐
-          ▼                ▼                ▼
-┌─────────────────┐ ┌──────────────┐ ┌─────────────────┐
-│   SQLite DB     │ │  OpenRouter API  │ │   File System   │
-│  (SQLAlchemy)   │ │  (AI Layer)  │ │  (PDF Uploads)  │
-└─────────────────┘ └──────────────┘ └─────────────────┘
-```
-
----
-
-## 🛠 Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Frontend Framework | React 18 + Vite |
-| Styling | Tailwind CSS |
-| Routing | React Router v6 |
-| HTTP Client | Axios |
-| Animations | Framer Motion |
-| Charts | Recharts |
-| PDF Generation | jsPDF |
-| Backend Framework | Flask 3.0 |
-| Authentication | Flask-JWT-Extended |
-| Database ORM | SQLAlchemy |
-| Database | SQLite (dev) / PostgreSQL (prod) |
-| AI Engine | OpenRouter |
-| PDF Parsing | PyPDF2 + pdfplumber |
-| Deployment | Vercel (frontend) + Render (backend) |
-
----
-
-## 📁 Folder Structure
-
-```
-InterviewPrep-AI/
-├── frontend/                    # React application
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── auth/            # Login, Register components
-│   │   │   ├── common/          # AppLayout, Sidebar, Header
-│   │   │   ├── dashboard/       # Dashboard widgets
-│   │   │   ├── interview/       # Interview components
-│   │   │   └── resume/          # Resume components
-│   │   ├── context/
-│   │   │   └── AuthContext.jsx  # Global auth state
-│   │   ├── pages/               # Route page components
-│   │   ├── services/
-│   │   │   └── api.js           # Axios API layer
-│   │   ├── utils/               # Helper functions
-│   │   ├── App.jsx              # Routes configuration
-│   │   ├── main.jsx             # React entry point
-│   │   └── index.css            # Global styles
-│   ├── index.html
-│   ├── vite.config.js
-│   ├── tailwind.config.js
-│   ├── postcss.config.js
-│   ├── package.json
-│   └── .env.example
-│
-├── backend/                     # Flask application
-│   ├── models/
-│   │   └── db.py                # SQLAlchemy models
-│   ├── routes/
-│   │   ├── auth_routes.py       # /api/auth/*
-│   │   ├── interview_routes.py  # /api/interview/*
-│   │   ├── resume_routes.py     # /api/resume/*
-│   │   └── analytics_routes.py  # /api/analytics/*
-│   ├── services/
-│   │   └── ai_service.py        # OpenRouter integration
-│   ├── utils/                   # Helper utilities
-│   ├── uploads/                 # Resume PDF storage (gitignored)
-│   ├── app.py                   # Flask app factory
-│   ├── requirements.txt
-│   └── .env.example
-│
-├── docs/                        # Documentation
-├── .gitignore
-└── README.md
-```
-
----
-
-## ✨ Features
-
-| Feature | Description |
-|---|---|
-| 🔐 JWT Auth | Secure register/login with bcrypt hashed passwords |
-| 🤖 AI Questions | OpenRouter generates role-specific questions by type & difficulty |
-| 📊 AI Evaluation | Score + strengths + weaknesses + model answer for each response |
-| 📄 Resume AI | PDF upload → text extraction → OpenRouter analysis |
-| 📈 Analytics | Charts: performance trend, skill radar, type breakdown |
-| 🎤 Speech I/O | Web Speech API for voice answers + TTS for question narration |
-| 🌐 Multilingual | English, Hindi (हिंदी), Kannada (ಕನ್ನಡ) |
-| 🌙 Dark Mode | System-aware dark/light theme toggle |
-| 📥 PDF Reports | Download interview and resume analysis reports |
-| 📱 Responsive | Mobile-first, works on all screen sizes |
-
----
-
-## 🚀 Quick Start (Windows 11)
-
-### Prerequisites
-- Python 3.10+ — https://python.org/downloads
-- Node.js 18+ — https://nodejs.org
-- Git — https://git-scm.com
-- OpenRouter API Key — https://openrouter.ai/keys
-
----
-
-### Step 1 — Clone the Repository
+### 1. Install the backend
 
 ```powershell
 git clone https://github.com/darshan-s-gowda/InterviewPrep-AI.git
-cd interviewprep-ai
-```
-
----
-
-### Step 2 — Backend Setup
-
-```powershell
-# Navigate to backend
-cd backend
-
-# Create Python virtual environment
+Set-Location InterviewPrep-AI
+Set-Location backend
 python -m venv venv
-
-# Activate virtual environment (Windows PowerShell)
-venv\Scripts\activate
-
-# You should see (venv) in your prompt now
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Create your .env file from example
-copy .env.example .env
+.\venv\Scripts\python.exe -m pip install -r requirements.txt
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-**Edit `backend\.env`** and add your OpenRouter API key:
-```
-OPENROUTER_API_KEY=your-actual-openrouter-api-key-here
+Open `backend/.env` in an editor. Set `OPENROUTER_API_KEY` to your key and keep the default model or select one available to your account. Keep the key on the backend and out of Git.
+
+```dotenv
+OPENROUTER_API_KEY=replace_with_your_key
 OPENROUTER_MODEL=openai/gpt-4o-mini
-SECRET_KEY=any-random-string-here
-JWT_SECRET_KEY=another-random-string-here
 ```
 
+### 2. Start the API
+
+In the same terminal, run the Flask server. It creates the local SQLite tables on startup.
+
 ```powershell
-# Run the backend server
-python app.py
+.\venv\Scripts\python.exe app.py
 ```
 
-✅ Backend running at: http://localhost:5000
-✅ Test it: http://localhost:5000/api/health
+Leave this terminal running. Open [the health endpoint](http://127.0.0.1:5000/api/health) and look for `"status": "healthy"`. This checks Flask only. It does not make an AI request.
 
----
+### 3. Start the frontend
 
-### Step 3 — Frontend Setup
-
-Open a **new PowerShell window**:
+Open a second terminal at the repository root.
 
 ```powershell
-# Navigate to frontend (from project root)
-cd InterviewPrep-AI\frontend
-
-# Install Node.js packages
-npm install
-
-# Create your .env file
-copy .env.example .env
-
-# Run the development server
+Set-Location frontend
+npm ci
 npm run dev
 ```
 
-✅ Frontend running at: http://localhost:5173
+Open [localhost:5173](http://localhost:5173) and register an account. Leave `VITE_API_URL` unset for local development. Vite forwards `/api` requests to `http://127.0.0.1:5000`.
 
----
+**macOS and Linux** use `python3 -m venv venv`, `venv/bin/python` in place of `.\venv\Scripts\python.exe`, and `cp -n .env.example .env` inside `backend`. The npm commands are the same.
 
-### Step 4 — Open in Browser
+## First interview
 
-Go to: **http://localhost:5173**
+1. Choose **Backend Developer**, **Technical**, **Easy**, **English** and **3 questions** for a short practice session.
+2. Submit an answer. Compare the feedback and suggested answer with what you wrote. Refreshing the session restores submitted evaluations. Unsaved drafts can be lost.
+3. Finish after at least one answer has been scored. The session score averages scored answers only. Skipped questions do not count as zero.
+4. Open **View Session Report** to review each response and download the PDF. Completed sessions are read-only.
 
-1. Click "Get Started Free"
-2. Register a new account
-3. Start practicing!
+**If the AI service is unavailable**, the app can still show built-in English practice questions. Answer scoring and resume analysis require a working model. A failed evaluation leaves the answer unscored so you can retry. Check the backend key, model and account credits if the problem persists.
 
----
+### Resume privacy
 
-## 🔌 API Routes
+Use a PDF with selectable text. The server limits the entire upload request to 16 MiB and requires at least 50 extracted characters. Image-only scans need text recognition before upload.
 
-### Authentication — `/api/auth`
-| Method | Route | Auth | Description |
-|---|---|---|---|
-| POST | `/api/auth/register` | ❌ | Register new user |
-| POST | `/api/auth/login` | ❌ | Login, returns JWT |
-| GET | `/api/auth/profile` | ✅ | Get current user |
-| PUT | `/api/auth/profile` | ✅ | Update profile |
-| POST | `/api/auth/change-password` | ✅ | Change password |
+The backend sends up to the first 3,000 characters of extracted resume text to the model through OpenRouter. Interview evaluation also sends the question, role and submitted answer. Remove sensitive details before uploading or answering. Successful uploads are stored on the server, and analysis results are saved in the database.
 
-### Interview — `/api/interview`
-| Method | Route | Auth | Description |
-|---|---|---|---|
-| POST | `/api/interview/generate-questions` | ✅ | Generate AI questions |
-| POST | `/api/interview/start-session` | ✅ | Start mock interview |
-| POST | `/api/interview/submit-answer` | ✅ | Submit + evaluate answer |
-| POST | `/api/interview/complete-session/:id` | ✅ | Finish session |
-| GET | `/api/interview/session/:id` | ✅ | Get session details |
-| GET | `/api/interview/sessions` | ✅ | List all sessions |
-| GET | `/api/interview/tips` | ✅ | Get personalized tips |
+## Configuration
 
-### Resume — `/api/resume`
-| Method | Route | Auth | Description |
-|---|---|---|---|
-| POST | `/api/resume/upload` | ✅ | Upload + analyze PDF |
-| GET | `/api/resume/list` | ✅ | List uploaded resumes |
-| GET | `/api/resume/:id` | ✅ | Get resume details |
-| DELETE | `/api/resume/:id` | ✅ | Delete resume |
+See the [backend example](backend/.env.example) and [frontend example](frontend/.env.example). Restart the affected process after changing local settings.
 
-### Analytics — `/api/analytics`
-| Method | Route | Auth | Description |
-|---|---|---|---|
-| GET | `/api/analytics/dashboard` | ✅ | Full dashboard data |
-| GET | `/api/analytics/report/:id` | ✅ | Session report |
+| Variable | Purpose |
+| --- | --- |
+| `OPENROUTER_API_KEY` | Server-side credential for question generation, evaluation, resume analysis and tips. |
+| `OPENROUTER_MODEL` | Model identifier. Defaults to `openai/gpt-4o-mini`. |
+| `SECRET_KEY`, `JWT_SECRET_KEY` | Use separate, stable random secrets in production. Blank values generate new secrets on startup and can invalidate existing logins. |
+| `DATABASE_URL` | Defaults to `sqlite:///interviewprep.db` under `backend/instance/`. Set a PostgreSQL URL for a hosted database. |
+| `UPLOAD_FOLDER` | Directory for resume PDFs. Defaults to `backend/uploads/`. |
+| `FRONTEND_URL` | Allowed frontend origin, including scheme and port, without a path. |
+| `PORT`, `FLASK_DEBUG` | Local API port and debug switch. The example enables debugging for development. |
+| `VITE_API_URL` | Frontend build setting. For separate hosting, use the backend URL ending in `/api`. |
 
----
+## Architecture
 
-## 🗄 Database Schema
+The React 18 frontend uses Vite, Tailwind CSS, React Router, Recharts and jsPDF. Axios sends requests to Flask. SQLAlchemy stores users, interview sessions, individual answers and resume analyses. The Flask service calls OpenRouter through the OpenAI Python SDK.
 
-```sql
-users
-├── id (PK)
-├── name
-├── email (UNIQUE)
-├── password_hash
-├── target_role
-├── experience_level
-├── preferred_language
-└── created_at
-
-interview_sessions
-├── id (PK)
-├── user_id (FK → users)
-├── job_role
-├── interview_type
-├── difficulty
-├── language
-├── overall_score
-├── total_questions
-├── status
-├── started_at
-└── completed_at
-
-question_answers
-├── id (PK)
-├── session_id (FK → interview_sessions)
-├── question_number
-├── question_text
-├── question_category
-├── user_answer
-├── ai_score
-├── ai_strengths (JSON)
-├── ai_weaknesses (JSON)
-├── ai_improved_answer
-├── ai_feedback
-└── time_taken_seconds
-
-resumes
-├── id (PK)
-├── user_id (FK → users)
-├── filename
-├── file_path
-├── overall_score
-├── skills_found (JSON)
-├── suggestions (JSON)
-├── analysis_summary
-└── uploaded_at
+```mermaid
+flowchart LR
+    UI[React browser app] -->|HTTP /api| API[Flask API]
+    API --> DB[(SQLite or PostgreSQL)]
+    API --> Files[Private PDF storage]
+    API --> AI[OpenRouter]
 ```
 
----
+| Code | Responsibility |
+| --- | --- |
+| [Frontend pages](frontend/src/pages) | Interview setup, practice, reports, resume analysis and dashboard |
+| [API client](frontend/src/services/api.js) | Request URLs, timeouts and bearer tokens |
+| [Flask application](backend/app.py) | Configuration, authentication extensions and route registration |
+| [Database models](backend/models/db.py) | Tables, relationships and JSON serialization |
+| [AI service](backend/services/ai_service.py) | Prompts, response parsing, score checks and fallback questions |
 
-## 🚢 Deployment
+## API
 
-### Backend → Render.com
+All paths below start with `/api`. Health, registration and login are public. For other requests, send `Authorization: Bearer <access_token>` using the token returned by registration or login.
 
-1. Push code to GitHub
-2. Go to https://render.com → New Web Service
-3. Connect your GitHub repo, select `backend/` as root
-4. Settings:
-   - **Build Command:** `pip install -r requirements.txt`
-   - **Start Command:** `gunicorn app:create_app()`
-5. Add Environment Variables:
-   - `OPENROUTER_API_KEY` → your key
-   - `SECRET_KEY` → random string
-   - `JWT_SECRET_KEY` → random string
-   - `FRONTEND_URL` → your Vercel URL
+| Area | Routes |
+| --- | --- |
+| Health | `GET /health` |
+| [Account](backend/routes/auth_routes.py) | `POST /auth/register`, `POST /auth/login`, `GET /auth/profile`, `PUT /auth/profile`, `POST /auth/change-password` |
+| [Practice](backend/routes/interview_routes.py) | `POST /interview/generate-questions`, `POST /interview/start-session`, `POST /interview/submit-answer`, `POST /interview/complete-session/{id}` |
+| Interview history | `GET /interview/session/{id}`, `GET /interview/sessions`, `GET /interview/tips` |
+| [Resumes](backend/routes/resume_routes.py) | `POST /resume/upload`, `GET /resume/list`, `GET /resume/{id}`, `DELETE /resume/{id}` |
+| [Analytics](backend/routes/analytics_routes.py) | `GET /analytics/dashboard`, `GET /analytics/report/{id}`, `GET /analytics/sessions/all` |
 
-### Frontend → Vercel.com
+To submit an answer through the API, start a session and fetch `/interview/session/{id}`. Use the corresponding `qa_pairs` entry's `id` as `question_id`. Send JSON with `session_id`, `question_id`, `answer` and optional `time_taken_seconds`. Resume uploads use multipart form fields `file` and optional `target_role`.
 
-1. Go to https://vercel.com → New Project
-2. Import your GitHub repo, set root to `frontend/`
-3. Add Environment Variable:
-   - `VITE_API_URL` → your Render backend URL + `/api`
-4. Deploy!
+## Testing
 
----
-
-## 🧪 Testing
-
-### Test Backend APIs with PowerShell
+Run these checks from the repository root after installing both sets of dependencies.
 
 ```powershell
-# Test health check
-Invoke-RestMethod -Uri "http://localhost:5000/api/health"
+Push-Location backend
+.\venv\Scripts\python.exe -m unittest discover -s tests -v
+Pop-Location
 
-# Register user
-$body = '{"name":"Test User","email":"test@test.com","password":"test123"}'
-Invoke-RestMethod -Method POST -Uri "http://localhost:5000/api/auth/register" -Body $body -ContentType "application/json"
-
-# Login
-$loginBody = '{"email":"test@test.com","password":"test123"}'
-$response = Invoke-RestMethod -Method POST -Uri "http://localhost:5000/api/auth/login" -Body $loginBody -ContentType "application/json"
-$token = $response.access_token
-Write-Host "Token: $token"
-
-# Get profile (with auth)
-$headers = @{ Authorization = "Bearer $token" }
-Invoke-RestMethod -Uri "http://localhost:5000/api/auth/profile" -Headers $headers
+Push-Location frontend
+npm run lint
+npm run build
+Pop-Location
 ```
 
-### Test with Postman
-1. Import collection from `docs/postman_collection.json`
-2. Set `base_url` variable to `http://localhost:5000`
-3. Run "Register" → copy token → set as Bearer auth
+The [workflow tests](backend/tests/test_workflows.py) use an in-memory database, temporary uploads and simulated AI responses. They cover session completion, report access, scoring failures, retries and resume deletion. The resume test simulates PDF text extraction. To verify live inference, actual PDFs and browser speech support, run a short interview and upload a sample PDF with no personal information.
 
----
+## Deployment
 
-## 🔄 Workflow
+- **Backend** - [render.yaml](render.yaml) configures a Python service rooted at `backend`. Supply `OPENROUTER_API_KEY`, `DATABASE_URL` and `FRONTEND_URL`. Use a persistent PostgreSQL database, a private persistent directory for `UPLOAD_FOLDER` and `FLASK_DEBUG=False`. The blueprint generates the two application secrets.
+- **Frontend** - Use `frontend` as the project root. [vercel.json](frontend/vercel.json) builds with `npm run build`, serves `dist` and routes direct page visits to the React app. Set `VITE_API_URL` to the deployed API base, such as `https://api.example.com/api`, before building.
+- **Check the connection** - Confirm the backend allows the exact deployed frontend origin. Test health, login and a scored answer, then refresh the session report.
 
-```
-User Registers/Logs In
-        │
-        ▼
-  Dashboard (stats + tips)
-        │
-   ┌────┴────┐
-   ▼         ▼
-Interview  Resume
-Setup      Upload
-   │         │
-   ▼         ▼
-OpenRouter  OpenRouter
-Generates  Analyzes PDF
-Questions  (skills, score,
-   │        suggestions)
-   ▼
-Mock Interview
-(Q→Answer→Evaluate)
-   │
-   ▼
-AI Feedback
-(score + strengths
-+ weaknesses +
-model answer)
-   │
-   ▼
-Session Complete
-   │
-   ▼
-Analytics Update
-(charts, streak,
-skill gaps)
-```
+## Project notes
 
----
+### Concept and SDG alignment
 
-## 🎓 Viva Q&A
+InterviewPrep AI supports **UN Sustainable Development Goal 8, Decent Work and Economic Growth**. Its aim is to give students, recent graduates and career changers a way to rehearse interviews when a coach or practice partner is unavailable. AI scores are practice feedback and cannot predict a hiring decision.
 
-**Q1: What is the main objective of this project?**
-A: To democratize interview preparation using AI, aligning with UN SDG 8 (Decent Work and Economic Growth) by helping students and job seekers improve their chances of landing quality employment regardless of their socioeconomic background.
+### Design questions for a project presentation
 
-**Q2: How does JWT authentication work in this project?**
-A: When a user logs in, the Flask backend generates a JWT (JSON Web Token) signed with a secret key using `flask-jwt-extended`. This token is stored in the browser's `localStorage` and sent as a `Bearer` token in the `Authorization` header with every API request. The backend verifies the token on protected routes using the `@jwt_required()` decorator.
+- **Why use a Flask application factory?** The same setup can create a local application and a separate test application with isolated storage.
+- **How does authentication work?** Werkzeug hashes passwords. Flask issues a signed JWT valid for 24 hours. The frontend stores the token in local storage and attaches it to API requests.
+- **How does multilingual practice work?** The selected language guides the model prompts and browser speech locale. Voice availability depends on browser and device support.
+- **How is progress calculated?** The analytics routes aggregate saved sessions and scores. Recharts displays trends, score distributions and categories where more practice may help.
 
-**Q3: How does the OpenRouter integration work?**
-A: The backend's `ai_service.py` uses the `openai` Python SDK to call the configured OpenRouter model. We craft detailed prompts that specify the job role, interview type, difficulty, and language. The AI responds with structured JSON that we parse and store in SQLite. For evaluation, we send both the question and the user's answer, and OpenRouter returns a score, strengths, weaknesses, and a model answer.
+### Lean canvas
 
-**Q4: How is the resume analyzed?**
-A: Users upload a PDF which is saved to the server's `uploads/` directory. We use `PyPDF2` or `pdfplumber` to extract text from the PDF. This text (up to 3000 characters to avoid token limits) is sent to OpenRouter with a detailed prompt asking for skill detection, ATS issues, improvement suggestions, and an overall score. The analysis is stored in the database.
-
-**Q5: How does the multilingual support work?**
-A: The interview configuration allows users to select English, Hindi, or Kannada. This preference is passed to the OpenRouter API prompt as a language instruction (e.g., "Generate questions in Hindi Devanagari script"). The Speech Recognition API also uses the corresponding locale code (`hi-IN`, `kn-IN`, `en-US`) for voice input, and the Web Speech Synthesis API uses the same locale for text-to-speech output.
-
-**Q6: What is the database used and why?**
-A: SQLite is used for development because it requires zero configuration and creates a single file (`interviewprep.db`). SQLAlchemy ORM abstracts the database layer, making it easy to switch to PostgreSQL for production deployment on Render without changing any code — just the `DATABASE_URL` environment variable.
-
-**Q7: How are passwords secured?**
-A: Passwords are never stored in plain text. We use `werkzeug.security.generate_password_hash()` which applies PBKDF2 with SHA-256 and a random salt. To verify a password, we use `check_password_hash()` which safely compares the stored hash with the provided password.
-
-**Q8: How does the analytics dashboard work?**
-A: The `/api/analytics/dashboard` endpoint queries the database using SQLAlchemy aggregate functions (`func.avg`, `func.count`, `func.max`) to calculate statistics like average score, total sessions, streak days, and skill gaps. This data is returned as JSON and rendered using Recharts (LineChart, BarChart, RadarChart, PieChart) on the frontend.
-
-**Q9: What is the application factory pattern used in Flask?**
-A: The `create_app()` function in `app.py` is an application factory — it creates and configures a Flask app instance instead of using a global `app` variable. This makes the application more modular, easier to test (you can create multiple instances with different configs), and follows Flask best practices.
-
-**Q10: How would you scale this application for production?**
-A: For production: (1) Switch SQLite to PostgreSQL on Render, (2) Add Redis for caching frequent AI responses, (3) Use Celery for async AI processing so API calls don't block, (4) Store uploads in AWS S3 instead of local filesystem, (5) Add rate limiting with Flask-Limiter, (6) Add monitoring with Sentry.
-
----
-
-## 🎨 Lean Canvas
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                   LEAN CANVAS                               │
-│              InterviewPrep AI Agent                         │
-├─────────────┬─────────────────┬─────────────┬──────────────┤
-│  PROBLEM    │   SOLUTION      │   UNIQUE    │   CUSTOMER   │
-│             │                 │   VALUE     │   SEGMENTS   │
-│ • Students  │ • AI mock       │   PROP      │              │
-│   lack      │   interviews    │             │ • CS/IT      │
-│   interview │ • Instant       │  "Practice  │   students   │
-│   practice  │   AI feedback   │  smarter,   │ • Fresh      │
-│   resources │ • Resume AI     │  not harder"│   graduates  │
-│ • No        │   analyzer      │  with AI    │ • Career     │
-│   affordable│ • Multilingual  │  coaching   │   switchers  │
-│   coaching  │   support       │  for all"   │ • Job seekers│
-├─────────────┼─────────────────┼─────────────┼──────────────┤
-│  EXISTING   │   CHANNELS      │   REVENUE   │   COST       │
-│ ALTERNATIVES│                 │   STREAMS   │  STRUCTURE   │
-│             │ • College       │             │              │
-│ • Mock      │   placements    │ • Freemium  │ • OpenRouter API │
-│   interviews│ • LinkedIn      │ • Premium   │   calls      │
-│   with peers│ • WhatsApp      │   plan      │ • Server     │
-│ • YouTube   │   groups        │ • College   │   hosting    │
-│   videos    │ • GitHub        │   licensing │ • Domain     │
-│ • Expensive │                 │             │              │
-│   coaching  │                 │             │              │
-├─────────────┴─────────────────┴─────────────┴──────────────┤
-│  KEY METRICS: Sessions/day · Avg score improvement ·       │
-│              User retention · Resume uploads                │
-└─────────────────────────────────────────────────────────────┘
-```
-
----
-
-## 📄 Concept Note
-
-### Project Title
-**InterviewPrep AI Agent** — An AI-Powered Interview Preparation Platform
-
-### SDG Alignment
-**UN Sustainable Development Goal 8: Decent Work and Economic Growth**
-Target 8.6: "By 2020, substantially reduce the proportion of youth not in employment, education or training."
-
-### Problem Statement
-In India, over 65% of engineering graduates are considered "unemployable" not because they lack technical knowledge, but because they lack interview skills, communication abilities, and exposure to professional interview scenarios. Quality interview coaching costs ₹5,000–₹50,000 per session, making it inaccessible to most students.
-
-### Our Solution
-InterviewPrep AI Agent uses OpenRouter to provide every student with a personalized AI interview coach available 24/7. The platform simulates real interviews, evaluates responses with detailed feedback, and helps students continuously improve.
-
-### Technology Innovation
-- **OpenRouter Prompt Engineering**: Custom prompts designed to generate realistic, role-specific questions and provide structured evaluation with actionable feedback
-- **Multilingual AI**: Supports English, Hindi, and Kannada to remove language barriers
-- **Web Speech API**: Browser-native speech recognition and synthesis for a natural interview experience
-- **Real-time Analytics**: SQLAlchemy-powered performance tracking with visual charts
-
-### Target Beneficiaries
-- 1.5 million engineering graduates in India annually
-- Tier-2 and Tier-3 college students with limited placement resources
-- Career switchers and job seekers in rural/semi-urban areas
-
-### Impact Metrics
-- Reduce interview preparation time by 60%
-- Improve interview success rate by 40% (measured by user-reported outcomes)
-- Democratize access to quality interview coaching
-
-### Scalability
-The platform is designed for cloud deployment (Vercel + Render) with horizontal scalability. A college licensing model can extend the platform to entire institutions at minimal cost.
-
----
-
-*Built with ❤️ for UN SDG 8 — Decent Work and Economic Growth*
-
-
-## Verification and deployment notes
-
-From `backend`, run `python -m unittest discover -s tests` with the virtual environment active.
-The tests use temporary storage and simulated OpenRouter responses. From `frontend`, run
-`npm ci`, `npm run lint` and `npm run build`.
-
-OpenRouter may charge for inference. The configured model receives interview content
-and up to 3,000 characters of extracted resume text for analysis. If question generation
-fails, the app uses English practice prompts. Scoring and resume analysis require an
-available model and a valid key. Failed evaluations can be retried.
-
-For production, configure persistent PostgreSQL using a `postgresql://` DATABASE_URL,
-set independent random SECRET_KEY and JWT_SECRET_KEY values and set FRONTEND_URL to
-the exact browser origin. Use a persistent private UPLOAD_FOLDER for retained PDFs.
-Set VITE_API_URL to the backend URL including /api before building the frontend.
-Keep all provider keys on the server. Local blank secrets regenerate on restart.
+| Area | Project hypothesis |
+| --- | --- |
+| Users and problem | Students and job seekers need repeated practice and specific feedback between interviews. |
+| Alternatives | Peer interviews, recorded tutorials and individual coaching. |
+| Distribution | College placement teams, student communities and GitHub. |
+| Costs and potential funding | Model usage, hosting and storage could be funded through institutional licensing or optional paid plans. |
+| Measures to track | Completed sessions, return visits and changes in scores across comparable sessions. |
