@@ -4,15 +4,16 @@ import { Toaster } from 'react-hot-toast'
 import { AuthProvider, useAuth } from './context/AuthContext'
 
 // Pages
-import LoginPage from './pages/LoginPage'
-import RegisterPage from './pages/RegisterPage'
-import DashboardPage from './pages/DashboardPage'
-import InterviewPage from './pages/InterviewPage'
-import MockInterviewPage from './pages/MockInterviewPage'
-import ResumePage from './pages/ResumePage'
-import AnalyticsPage from './pages/AnalyticsPage'
-import ProfilePage from './pages/ProfilePage'
-import LandingPage from './pages/LandingPage'
+const LoginPage = React.lazy(() => import('./pages/LoginPage'))
+const RegisterPage = React.lazy(() => import('./pages/RegisterPage'))
+const DashboardPage = React.lazy(() => import('./pages/DashboardPage'))
+const InterviewPage = React.lazy(() => import('./pages/InterviewPage'))
+const MockInterviewPage = React.lazy(() => import('./pages/MockInterviewPage'))
+const ResumePage = React.lazy(() => import('./pages/ResumePage'))
+const AnalyticsPage = React.lazy(() => import('./pages/AnalyticsPage'))
+const ProfilePage = React.lazy(() => import('./pages/ProfilePage'))
+const LandingPage = React.lazy(() => import('./pages/LandingPage'))
+const SessionReportPage = React.lazy(() => import('./pages/SessionReportPage'))
 
 // Layout
 import AppLayout from './components/common/AppLayout'
@@ -45,6 +46,7 @@ const PublicRoute = ({ children }) => {
 function AppRoutes() {
   return (
     <>
+      <React.Suspense fallback={<div role="status" className="p-8 text-center">Loading...</div>}>
       <Routes>
         {/* Public routes */}
         <Route path="/" element={<LandingPage />} />
@@ -97,10 +99,20 @@ function AppRoutes() {
             </AppLayout>
           </ProtectedRoute>
         } />
+
+        {/* Session report detail */}
+        <Route path="/session/:sessionId" element={
+          <ProtectedRoute>
+            <AppLayout>
+              <SessionReportPage />
+            </AppLayout>
+          </ProtectedRoute>
+        } />
         
         {/* 404 fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </React.Suspense>
       
       {/* Toast notifications - positioned top-right */}
       <Toaster

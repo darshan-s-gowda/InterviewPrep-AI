@@ -198,7 +198,11 @@ export default function DashboardPage() {
           {data?.recent_sessions?.length > 0 ? (
             <div className="space-y-3">
               {data.recent_sessions.slice(0, 4).map((s) => (
-                <div key={s.id} className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-xl">
+                <div
+                  key={s.id}
+                  onClick={() => s.status === 'completed' && navigate(`/session/${s.id}`)}
+                  className={`flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-xl transition-colors ${s.status === 'completed' ? 'cursor-pointer hover:bg-primary-50 dark:hover:bg-primary-900/20' : ''}`}
+                >
                   <div className="w-9 h-9 bg-primary-100 dark:bg-primary-900/30 rounded-xl flex items-center justify-center flex-shrink-0">
                     <RiFlashlightLine className="text-primary-600 dark:text-primary-400" size={16} />
                   </div>

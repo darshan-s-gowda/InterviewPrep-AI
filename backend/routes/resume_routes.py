@@ -6,6 +6,7 @@ from flask import Blueprint, request, jsonify, current_app
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from werkzeug.utils import secure_filename
 import os
+from uuid import uuid4
 import json
 from models.db import db, User, Resume
 from services.ai_service import analyze_resume
@@ -78,7 +79,7 @@ def upload_resume():
     # Secure the filename and save to uploads directory
     filename = secure_filename(file.filename)
     # Add user ID prefix to avoid filename conflicts between users
-    unique_filename = f"user_{user_id}_{filename}"
+    unique_filename = f"user_{user_id}_{uuid4().hex}_{filename}"
     filepath = os.path.join(current_app.config["UPLOAD_FOLDER"], unique_filename)
     
     file.save(filepath)
@@ -90,11 +91,16 @@ def upload_resume():
     resume_text = extract_text_from_pdf(filepath)
     
     if not resume_text or len(resume_text) < 50:
+        os.remove(filepath)
         return jsonify({"error": "Could not read text from PDF. Please ensure it's not a scanned image."}), 400
     
-    # Send to Gemini AI for analysis
+    # Send to OpenRouter for analysis
     analysis = analyze_resume(resume_text, target_role)
     
+    if analysis is None:
+        os.remove(filepath)
+        return jsonify({"error": "Resume analysis unavailable. Please try again later."}), 503
+
     # Save resume record to database
     resume = Resume(
         user_id=int(user_id),

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
   LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid,
@@ -11,7 +11,8 @@ import jsPDF from 'jspdf'
 import toast from 'react-hot-toast'
 import {
   RiDownloadLine, RiTrophyLine, RiFlashlightLine,
-  RiBarChartLine, RiCalendarLine, RiTimeLine, RiArrowRightLine
+  RiBarChartLine, RiCalendarLine, RiTimeLine, RiArrowRightLine,
+  RiExternalLinkLine,
 } from 'react-icons/ri'
 
 const COLORS = ['#6366f1', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4']
@@ -19,12 +20,20 @@ const COLORS = ['#6366f1', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'
 export default function AnalyticsPage() {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [allSessions, setAllSessions] = useState([])
+  const [sessionsLoading, setSessionsLoading] = useState(true)
+  const navigate = useNavigate()
 
   useEffect(() => {
     analyticsAPI.getDashboard()
       .then(res => setData(res.data))
       .catch(() => toast.error('Failed to load analytics'))
       .finally(() => setLoading(false))
+
+    analyticsAPI.getAllSessions({ per_page: 50 })
+      .then(res => setAllSessions(res.data.sessions || []))
+      .catch(() => {})
+      .finally(() => setSessionsLoading(false))
   }, [])
 
   const downloadReport = () => {
@@ -241,12 +250,12 @@ export default function AnalyticsPage() {
       {/* Recent sessions table */}
       <div className="card">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-bold text-gray-900 dark:text-white">Recent Sessions</h2>
+          <h2 className="font-bold text-gray-900 dark:text-white">All Sessions</h2>
           <Link to="/interview" className="btn-primary text-sm py-2 flex items-center gap-1">
             New Session <RiArrowRightLine size={14} />
           </Link>
         </div>
-        {data?.recent_sessions?.length > 0 ? (
+        {(allSessions.length > 0 || (!sessionsLoading && data?.recent_sessions?.length > 0)) ? (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -257,11 +266,16 @@ export default function AnalyticsPage() {
                   <th className="text-left py-2 px-3 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Score</th>
                   <th className="text-left py-2 px-3 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Status</th>
                   <th className="text-left py-2 px-3 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Date</th>
+                  <th className="text-left py-2 px-3 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide"></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50 dark:divide-gray-800">
-                {data.recent_sessions.map(s => (
-                  <tr key={s.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+                {(allSessions.length > 0 ? allSessions : data?.recent_sessions || []).map(s => (
+                  <tr
+                    key={s.id}
+                    onClick={() => s.status === 'completed' && navigate(`/session/${s.id}`)}
+                    className={`border-b border-gray-50 dark:border-gray-800 transition-colors ${s.status === 'completed' ? 'cursor-pointer hover:bg-primary-50 dark:hover:bg-primary-900/20' : 'hover:bg-gray-50 dark:hover:bg-gray-800/50'}`}
+                  >
                     <td className="py-3 px-3 font-medium text-gray-900 dark:text-white">{s.job_role}</td>
                     <td className="py-3 px-3 capitalize text-gray-600 dark:text-gray-400">{s.interview_type}</td>
                     <td className="py-3 px-3 capitalize">
@@ -281,6 +295,16 @@ export default function AnalyticsPage() {
                     </td>
                     <td className="py-3 px-3 text-gray-500 dark:text-gray-400">
                       {s.started_at ? new Date(s.started_at).toLocaleDateString() : '—'}
+                    </td>
+                    <td className="py-3 px-3">
+                      {s.status === 'completed' && (
+                        <button
+                          onClick={(e) => { e.stopPropagation(); navigate(`/session/${s.id}`) }}
+                          className="text-primary-600 dark:text-primary-400 hover:underline text-xs flex items-center gap-1"
+                        >
+                          View <RiExternalLinkLine size={12} />
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

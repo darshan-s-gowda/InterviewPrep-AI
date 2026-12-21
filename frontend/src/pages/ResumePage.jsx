@@ -205,7 +205,7 @@ export default function ResumePage() {
               <div className="py-6">
                 <div className="w-12 h-12 border-4 border-primary-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
                 <p className="font-semibold text-gray-900 dark:text-white text-sm">Analyzing your resume...</p>
-                <p className="text-xs text-gray-500 mt-1">Gemini AI is processing your PDF</p>
+                <p className="text-xs text-gray-500 mt-1">OpenRouter is processing your PDF</p>
               </div>
             ) : (
               <div className="py-6">

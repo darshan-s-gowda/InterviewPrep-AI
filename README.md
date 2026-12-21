@@ -1,7 +1,7 @@
 # 🎯 InterviewPrep AI Agent
 
 > **UN SDG 8 — Decent Work and Economic Growth**
-> An AI-powered mock interview platform for students and job seekers, built with React + Flask + Google Gemini AI.
+> An AI-powered mock interview platform for students and job seekers, built with React + Flask + OpenRouter.
 
 ---
 
@@ -28,7 +28,7 @@
 InterviewPrep AI Agent is a full-stack web application that democratizes interview preparation by giving every job seeker access to an AI-powered interview coach. Users can:
 
 - **Practice** mock interviews with AI-generated questions tailored to their job role
-- **Get instant feedback** — score, strengths, weaknesses, and model answers powered by Google Gemini
+- **Get instant feedback** — score, strengths, weaknesses, and model answers powered by OpenRouter
 - **Analyze resumes** with AI to improve ATS compatibility and get improvement suggestions
 - **Track progress** with beautiful analytics dashboards and downloadable PDF reports
 - **Practice in multiple languages** — English, Hindi, and Kannada
@@ -53,7 +53,7 @@ InterviewPrep AI Agent is a full-stack web application that democratizes intervi
           ┌────────────────┼────────────────┐
           ▼                ▼                ▼
 ┌─────────────────┐ ┌──────────────┐ ┌─────────────────┐
-│   SQLite DB     │ │  Gemini API  │ │   File System   │
+│   SQLite DB     │ │  OpenRouter API  │ │   File System   │
 │  (SQLAlchemy)   │ │  (AI Layer)  │ │  (PDF Uploads)  │
 └─────────────────┘ └──────────────┘ └─────────────────┘
 ```
@@ -75,7 +75,7 @@ InterviewPrep AI Agent is a full-stack web application that democratizes intervi
 | Authentication | Flask-JWT-Extended |
 | Database ORM | SQLAlchemy |
 | Database | SQLite (dev) / PostgreSQL (prod) |
-| AI Engine | Google Gemini 1.5 Flash |
+| AI Engine | OpenRouter |
 | PDF Parsing | PyPDF2 + pdfplumber |
 | Deployment | Vercel (frontend) + Render (backend) |
 
@@ -118,7 +118,7 @@ InterviewPrep-AI/
 │   │   ├── resume_routes.py     # /api/resume/*
 │   │   └── analytics_routes.py  # /api/analytics/*
 │   ├── services/
-│   │   └── ai_service.py        # Gemini AI integration
+│   │   └── ai_service.py        # OpenRouter integration
 │   ├── utils/                   # Helper utilities
 │   ├── uploads/                 # Resume PDF storage (gitignored)
 │   ├── app.py                   # Flask app factory
@@ -137,9 +137,9 @@ InterviewPrep-AI/
 | Feature | Description |
 |---|---|
 | 🔐 JWT Auth | Secure register/login with bcrypt hashed passwords |
-| 🤖 AI Questions | Gemini generates role-specific questions by type & difficulty |
+| 🤖 AI Questions | OpenRouter generates role-specific questions by type & difficulty |
 | 📊 AI Evaluation | Score + strengths + weaknesses + model answer for each response |
-| 📄 Resume AI | PDF upload → text extraction → Gemini analysis |
+| 📄 Resume AI | PDF upload → text extraction → OpenRouter analysis |
 | 📈 Analytics | Charts: performance trend, skill radar, type breakdown |
 | 🎤 Speech I/O | Web Speech API for voice answers + TTS for question narration |
 | 🌐 Multilingual | English, Hindi (हिंदी), Kannada (ಕನ್ನಡ) |
@@ -155,14 +155,14 @@ InterviewPrep-AI/
 - Python 3.10+ — https://python.org/downloads
 - Node.js 18+ — https://nodejs.org
 - Git — https://git-scm.com
-- Google Gemini API Key — https://makersuite.google.com/app/apikey
+- OpenRouter API Key — https://openrouter.ai/keys
 
 ---
 
 ### Step 1 — Clone the Repository
 
 ```powershell
-git clone https://github.com/YOUR_USERNAME/interviewprep-ai.git
+git clone https://github.com/darshan-s-gowda/InterviewPrep-AI.git
 cd interviewprep-ai
 ```
 
@@ -189,9 +189,10 @@ pip install -r requirements.txt
 copy .env.example .env
 ```
 
-**Edit `backend\.env`** and add your Gemini API key:
+**Edit `backend\.env`** and add your OpenRouter API key:
 ```
-GEMINI_API_KEY=your-actual-gemini-api-key-here
+OPENROUTER_API_KEY=your-actual-openrouter-api-key-here
+OPENROUTER_MODEL=openai/gpt-4o-mini
 SECRET_KEY=any-random-string-here
 JWT_SECRET_KEY=another-random-string-here
 ```
@@ -341,7 +342,7 @@ resumes
    - **Build Command:** `pip install -r requirements.txt`
    - **Start Command:** `gunicorn app:create_app()`
 5. Add Environment Variables:
-   - `GEMINI_API_KEY` → your key
+   - `OPENROUTER_API_KEY` → your key
    - `SECRET_KEY` → random string
    - `JWT_SECRET_KEY` → random string
    - `FRONTEND_URL` → your Vercel URL
@@ -400,7 +401,7 @@ Interview  Resume
 Setup      Upload
    │         │
    ▼         ▼
-Gemini AI  Gemini AI
+OpenRouter  OpenRouter
 Generates  Analyzes PDF
 Questions  (skills, score,
    │        suggestions)
@@ -433,14 +434,14 @@ A: To democratize interview preparation using AI, aligning with UN SDG 8 (Decent
 **Q2: How does JWT authentication work in this project?**
 A: When a user logs in, the Flask backend generates a JWT (JSON Web Token) signed with a secret key using `flask-jwt-extended`. This token is stored in the browser's `localStorage` and sent as a `Bearer` token in the `Authorization` header with every API request. The backend verifies the token on protected routes using the `@jwt_required()` decorator.
 
-**Q3: How does the Gemini AI integration work?**
-A: The backend's `ai_service.py` uses the `google-generativeai` Python SDK to call the Gemini 1.5 Flash model. We craft detailed prompts that specify the job role, interview type, difficulty, and language. The AI responds with structured JSON that we parse and store in SQLite. For evaluation, we send both the question and the user's answer, and Gemini returns a score, strengths, weaknesses, and a model answer.
+**Q3: How does the OpenRouter integration work?**
+A: The backend's `ai_service.py` uses the `openai` Python SDK to call the configured OpenRouter model. We craft detailed prompts that specify the job role, interview type, difficulty, and language. The AI responds with structured JSON that we parse and store in SQLite. For evaluation, we send both the question and the user's answer, and OpenRouter returns a score, strengths, weaknesses, and a model answer.
 
 **Q4: How is the resume analyzed?**
-A: Users upload a PDF which is saved to the server's `uploads/` directory. We use `PyPDF2` or `pdfplumber` to extract text from the PDF. This text (up to 3000 characters to avoid token limits) is sent to Gemini AI with a detailed prompt asking for skill detection, ATS issues, improvement suggestions, and an overall score. The analysis is stored in the database.
+A: Users upload a PDF which is saved to the server's `uploads/` directory. We use `PyPDF2` or `pdfplumber` to extract text from the PDF. This text (up to 3000 characters to avoid token limits) is sent to OpenRouter with a detailed prompt asking for skill detection, ATS issues, improvement suggestions, and an overall score. The analysis is stored in the database.
 
 **Q5: How does the multilingual support work?**
-A: The interview configuration allows users to select English, Hindi, or Kannada. This preference is passed to the Gemini API prompt as a language instruction (e.g., "Generate questions in Hindi Devanagari script"). The Speech Recognition API also uses the corresponding locale code (`hi-IN`, `kn-IN`, `en-US`) for voice input, and the Web Speech Synthesis API uses the same locale for text-to-speech output.
+A: The interview configuration allows users to select English, Hindi, or Kannada. This preference is passed to the OpenRouter API prompt as a language instruction (e.g., "Generate questions in Hindi Devanagari script"). The Speech Recognition API also uses the corresponding locale code (`hi-IN`, `kn-IN`, `en-US`) for voice input, and the Web Speech Synthesis API uses the same locale for text-to-speech output.
 
 **Q6: What is the database used and why?**
 A: SQLite is used for development because it requires zero configuration and creates a single file (`interviewprep.db`). SQLAlchemy ORM abstracts the database layer, making it easy to switch to PostgreSQL for production deployment on Render without changing any code — just the `DATABASE_URL` environment variable.
@@ -480,7 +481,7 @@ A: For production: (1) Switch SQLite to PostgreSQL on Render, (2) Add Redis for 
 │  EXISTING   │   CHANNELS      │   REVENUE   │   COST       │
 │ ALTERNATIVES│                 │   STREAMS   │  STRUCTURE   │
 │             │ • College       │             │              │
-│ • Mock      │   placements    │ • Freemium  │ • Gemini API │
+│ • Mock      │   placements    │ • Freemium  │ • OpenRouter API │
 │   interviews│ • LinkedIn      │ • Premium   │   calls      │
 │   with peers│ • WhatsApp      │   plan      │ • Server     │
 │ • YouTube   │   groups        │ • College   │   hosting    │
@@ -508,10 +509,10 @@ Target 8.6: "By 2020, substantially reduce the proportion of youth not in employ
 In India, over 65% of engineering graduates are considered "unemployable" not because they lack technical knowledge, but because they lack interview skills, communication abilities, and exposure to professional interview scenarios. Quality interview coaching costs ₹5,000–₹50,000 per session, making it inaccessible to most students.
 
 ### Our Solution
-InterviewPrep AI Agent uses Google Gemini AI to provide every student with a personalized AI interview coach available 24/7 at zero cost. The platform simulates real interviews, evaluates responses with detailed feedback, and helps students continuously improve.
+InterviewPrep AI Agent uses OpenRouter to provide every student with a personalized AI interview coach available 24/7. The platform simulates real interviews, evaluates responses with detailed feedback, and helps students continuously improve.
 
 ### Technology Innovation
-- **Gemini AI Prompt Engineering**: Custom prompts designed to generate realistic, role-specific questions and provide structured evaluation with actionable feedback
+- **OpenRouter Prompt Engineering**: Custom prompts designed to generate realistic, role-specific questions and provide structured evaluation with actionable feedback
 - **Multilingual AI**: Supports English, Hindi, and Kannada to remove language barriers
 - **Web Speech API**: Browser-native speech recognition and synthesis for a natural interview experience
 - **Real-time Analytics**: SQLAlchemy-powered performance tracking with visual charts
@@ -532,3 +533,21 @@ The platform is designed for cloud deployment (Vercel + Render) with horizontal 
 ---
 
 *Built with ❤️ for UN SDG 8 — Decent Work and Economic Growth*
+
+
+## Verification and deployment notes
+
+From `backend`, run `python -m unittest discover -s tests` with the virtual environment active.
+The tests use temporary storage and simulated OpenRouter responses. From `frontend`, run
+`npm ci`, `npm run lint` and `npm run build`.
+
+OpenRouter may charge for inference. The configured model receives interview content
+and up to 3,000 characters of extracted resume text for analysis. If question generation
+fails, the app uses English practice prompts. Scoring and resume analysis require an
+available model and a valid key. Failed evaluations can be retried.
+
+For production, configure persistent PostgreSQL using a `postgresql://` DATABASE_URL,
+set independent random SECRET_KEY and JWT_SECRET_KEY values and set FRONTEND_URL to
+the exact browser origin. Use a persistent private UPLOAD_FOLDER for retained PDFs.
+Set VITE_API_URL to the backend URL including /api before building the frontend.
+Keep all provider keys on the server. Local blank secrets regenerate on restart.

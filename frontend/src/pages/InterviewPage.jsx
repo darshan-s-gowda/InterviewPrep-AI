@@ -46,7 +46,7 @@ export default function InterviewPage() {
       toast.success('Interview session started! Good luck! 🍀')
       navigate(`/mock-interview/${session_id}`, { state: { sessionData: response.data, config } })
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Failed to start interview. Make sure your Gemini API key is set.')
+      toast.error(err.response?.data?.error || 'Failed to start interview. Make sure your OpenRouter API key is set.')
     } finally {
       setLoading(false)
     }
@@ -94,14 +94,30 @@ export default function InterviewPage() {
         {/* Job role */}
         <div>
           <label className="label">Target Job Role</label>
-          <select
+          <div className="flex gap-2">
+            <select
+              value={ROLES.includes(config.job_role) ? config.job_role : 'Custom...'}
+              onChange={(e) => {
+                if (e.target.value !== 'Custom...') {
+                  setConfig(prev => ({ ...prev, job_role: e.target.value }))
+                }
+              }}
+              className="input-field flex-1"
+            >
+              {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
+              {!ROLES.includes(config.job_role) && (
+                <option value="Custom...">Custom...</option>
+              )}
+            </select>
+          </div>
+          <input
+            type="text"
             value={config.job_role}
             onChange={(e) => setConfig(prev => ({ ...prev, job_role: e.target.value }))}
-            className="input-field"
-          >
-            {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
-          </select>
-          <p className="text-xs text-gray-400 mt-1">Or type a custom role in the field above</p>
+            placeholder="Or type a custom role..."
+            className="input-field mt-2"
+          />
+          <p className="text-xs text-gray-400 mt-1">Use the dropdown or type any custom job role</p>
         </div>
 
         {/* Difficulty */}

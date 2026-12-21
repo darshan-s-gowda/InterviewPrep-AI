@@ -1,10 +1,11 @@
 import React from 'react'
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { RiBrainLine, RiStarLine, RiShieldCheckLine, RiGlobalLine, RiArrowRightLine, RiCheckLine, RiAwardLine } from 'react-icons/ri'
+import { useAuth } from '../context/AuthContext'
 
 const features = [
-  { icon: '🤖', title: 'AI-Powered Questions', desc: 'Gemini AI generates realistic interview questions tailored to your target role and experience level.' },
+  { icon: '🤖', title: 'AI-Powered Questions', desc: 'OpenRouter generates realistic interview questions tailored to your target role and experience level.' },
   { icon: '📊', title: 'Instant AI Feedback', desc: 'Get detailed scores, strengths, weaknesses, and model answers for every response you give.' },
   { icon: '📄', title: 'Resume Analyzer', desc: 'Upload your PDF resume and get AI-powered ATS optimization and improvement suggestions.' },
   { icon: '🌐', title: 'Multilingual Support', desc: 'Practice interviews in English, Hindi, and Kannada to build confidence in your preferred language.' },
@@ -13,6 +14,9 @@ const features = [
 ]
 
 export default function LandingPage() {
+  const { isAuthenticated } = useAuth()
+  if (isAuthenticated) return <Navigate to="/dashboard" replace />
+
   return (
     <div className="min-h-screen bg-white dark:bg-gray-950 font-sans">
       {/* Header */}
@@ -125,7 +129,7 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-14">
             <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-3">Everything you need to succeed</h2>
-            <p className="text-gray-600 dark:text-gray-400 max-w-xl mx-auto">Powered by Google Gemini AI to give you the most realistic and helpful interview practice experience.</p>
+            <p className="text-gray-600 dark:text-gray-400 max-w-xl mx-auto">Powered by OpenRouter to give you the most realistic and helpful interview practice experience.</p>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -167,7 +171,7 @@ export default function LandingPage() {
             </div>
             <span className="font-bold text-sm text-gray-900 dark:text-white">InterviewPrep AI Agent</span>
           </div>
-          <p className="text-xs text-gray-500 dark:text-gray-500">Built for UN SDG 8 — Decent Work and Economic Growth. Powered by Google Gemini AI.</p>
+          <p className="text-xs text-gray-500 dark:text-gray-500">Built for UN SDG 8 — Decent Work and Economic Growth. Powered by OpenRouter.</p>
         </div>
       </footer>
     </div>

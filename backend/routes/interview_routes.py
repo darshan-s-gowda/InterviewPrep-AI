@@ -27,9 +27,14 @@ def generate_questions():
     interview_type = data.get("interview_type", "technical")  # technical/behavioral/hr
     difficulty = data.get("difficulty", "medium")
     language = data.get("language", "english")
-    num_questions = min(int(data.get("num_questions", 5)), 10)  # Max 10 questions
-    
-    # Generate questions using Gemini AI
+    try:
+        num_questions = int(data.get("num_questions", 5))
+        if not 1 <= num_questions <= 10:
+            raise ValueError
+    except (ValueError, TypeError):
+        return jsonify({"error": "Choose 1 to 10 questions."}), 400  # Max 10 questions
+
+    # Generate questions using OpenRouter
     questions = generate_interview_questions(job_role, interview_type, difficulty, language, num_questions)
     
     return jsonify({
@@ -54,7 +59,12 @@ def start_session():
     interview_type = data.get("interview_type", "technical")
     difficulty = data.get("difficulty", "medium")
     language = data.get("language", "english")
-    num_questions = min(int(data.get("num_questions", 5)), 10)
+    try:
+        num_questions = int(data.get("num_questions", 5))
+        if not 1 <= num_questions <= 10:
+            raise ValueError
+    except (ValueError, TypeError):
+        return jsonify({"error": "Choose 1 to 10 questions."}), 400
     
     # Generate questions from AI
     questions = generate_interview_questions(job_role, interview_type, difficulty, language, num_questions)
@@ -113,12 +123,17 @@ def submit_answer():
     if not session:
         return jsonify({"error": "Session not found"}), 404
     
+    if session.status != "in_progress":
+        return jsonify({"error": "This interview is already complete."}), 409
+    if not isinstance(answer, str) or not answer.strip():
+        return jsonify({"error": "Enter an answer."}), 400
+
     # Find the question record
     qa = QuestionAnswer.query.filter_by(id=question_id, session_id=session_id).first()
     if not qa:
         return jsonify({"error": "Question not found"}), 404
     
-    # Get AI evaluation using Gemini
+    # Get AI evaluation using OpenRouter
     evaluation = evaluate_answer(
         question=qa.question_text,
         answer=answer,
@@ -126,6 +141,9 @@ def submit_answer():
         language=session.language
     )
     
+    if evaluation is None:
+        return jsonify({"error": "Evaluation unavailable. Your answer has not been scored. Please retry."}), 503
+
     # Save answer and evaluation to database
     qa.user_answer = answer
     qa.ai_score = evaluation["score"]
@@ -156,6 +174,7 @@ def submit_answer():
 def complete_session(session_id):
     """
     Mark an interview session as complete and calculate final score.
+    Also updates the analytics table for the user.
     """
     user_id = get_jwt_identity()
     
@@ -163,15 +182,24 @@ def complete_session(session_id):
     if not session:
         return jsonify({"error": "Session not found"}), 404
     
+    # Prevent double-completion
+    if session.status == "completed":
+        return jsonify({
+            "session": session.to_dict(),
+            "overall_score": session.overall_score,
+            "message": f"Session already completed! Score: {session.overall_score:.1f}/100 🎯"
+        }), 200
+
     # Calculate overall score from all answered questions
     answered = QuestionAnswer.query.filter(
         QuestionAnswer.session_id == session_id,
         QuestionAnswer.ai_score != None
     ).all()
     
-    if answered:
-        avg_score = sum(q.ai_score for q in answered) / len(answered)
-        session.overall_score = round(avg_score, 2)
+    if not answered:
+        return jsonify({"error": "Submit at least one answer before finishing."}), 400
+    avg_score = sum(q.ai_score for q in answered) / len(answered)
+    session.overall_score = round(avg_score, 2)
     
     session.status = "completed"
     session.completed_at = datetime.utcnow()

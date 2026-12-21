@@ -8,6 +8,7 @@ from flask_cors import CORS
 from flask_jwt_extended import JWTManager
 from datetime import timedelta
 import os
+import secrets
 from dotenv import load_dotenv
 
 # Load environment variables from .env file
@@ -33,7 +34,7 @@ def create_app():
     # ─── Configuration ─────────────────────────────────────────────────────────
 
     # Secret key for session management (change in production!)
-    app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "dev-secret-key-change-in-prod")
+    app.config["SECRET_KEY"] = os.getenv("SECRET_KEY") or secrets.token_hex(32)
 
     # SQLite database configuration
     # Creates 'interviewprep.db' file in the backend directory
@@ -43,12 +44,12 @@ def create_app():
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False  # Disable overhead tracking
 
     # JWT (JSON Web Token) configuration for authentication
-    app.config["JWT_SECRET_KEY"] = os.getenv("JWT_SECRET_KEY", "jwt-secret-change-me")
+    app.config["JWT_SECRET_KEY"] = os.getenv("JWT_SECRET_KEY") or secrets.token_hex(32)
     app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(hours=24)  # Token valid for 24h
 
     # File upload configuration for resume PDFs
     app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # Max 16MB upload size
-    app.config["UPLOAD_FOLDER"] = os.path.join(os.getcwd(), "uploads")
+    app.config["UPLOAD_FOLDER"] = os.getenv("UPLOAD_FOLDER") or os.path.join(app.root_path, "uploads")
 
     # Create uploads directory if it doesn't exist
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
@@ -99,6 +100,6 @@ def create_app():
 if __name__ == "__main__":
     app = create_app()
     port = int(os.getenv("PORT", 5000))
-    debug_mode = os.getenv("FLASK_DEBUG", "True") == "True"
+    debug_mode = os.getenv("FLASK_DEBUG", "False") == "True"
     print(f"🚀 Starting InterviewPrep AI Backend on port {port}...")
-    app.run(host="0.0.0.0", port=port, debug=debug_mode)
+    app.run(host="127.0.0.1", port=port, debug=debug_mode)

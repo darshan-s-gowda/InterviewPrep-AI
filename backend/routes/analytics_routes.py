@@ -35,8 +35,7 @@ def get_dashboard():
     # Average score across all completed sessions
     avg_score_result = db.session.query(func.avg(InterviewSession.overall_score)).filter(
         InterviewSession.user_id == uid,
-        InterviewSession.status == "completed",
-        InterviewSession.overall_score > 0
+        InterviewSession.status == "completed"
     ).scalar()
     avg_score = round(float(avg_score_result or 0), 1)
     
@@ -54,7 +53,7 @@ def get_dashboard():
 
     recent_sessions = InterviewSession.query.filter_by(user_id=uid).order_by(
         InterviewSession.started_at.desc()
-    ).limit(5).all()
+    ).limit(10).all()
     
     # ── Performance Over Time (last 30 days) ──────────────────────────────────
 
@@ -69,7 +68,7 @@ def get_dashboard():
     # Build chart data - date vs score
     performance_chart = []
     for s in sessions_last_month:
-        if s.completed_at and s.overall_score > 0:
+        if s.completed_at and s.overall_score is not None:
             performance_chart.append({
                 "date": s.completed_at.strftime("%b %d"),
                 "score": round(s.overall_score, 1),
@@ -191,6 +190,27 @@ def get_session_report(session_id):
         "category_performance": category_performance,
         "total_questions": len(qa_pairs),
         "answered_questions": sum(1 for qa in qa_pairs if qa.user_answer),
+    }), 200
+
+
+@analytics_bp.route("/sessions/all", methods=["GET"])
+@jwt_required()
+def get_all_sessions():
+    """Get paginated list of all sessions for the current user."""
+    user_id = get_jwt_identity()
+    uid = int(user_id)
+    page = request.args.get("page", 1, type=int)
+    per_page = request.args.get("per_page", 20, type=int)
+
+    sessions = InterviewSession.query.filter_by(user_id=uid).order_by(
+        InterviewSession.started_at.desc()
+    ).paginate(page=page, per_page=per_page, error_out=False)
+
+    return jsonify({
+        "sessions": [s.to_dict() for s in sessions.items],
+        "total": sessions.total,
+        "pages": sessions.pages,
+        "current_page": sessions.page,
     }), 200
 
 

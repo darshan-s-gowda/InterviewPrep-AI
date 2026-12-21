@@ -41,7 +41,7 @@ Write-Host "Python packages installed" -ForegroundColor Green
 # Create .env if it doesn't exist
 if (-not (Test-Path ".env")) {
     Copy-Item ".env.example" ".env"
-    Write-Host "Created backend/.env from example - EDIT IT WITH YOUR GEMINI API KEY!" -ForegroundColor Yellow
+    Write-Host "Created backend/.env from example - EDIT IT WITH YOUR OPENROUTER API KEY!" -ForegroundColor Yellow
 }
 
 Set-Location ..
@@ -63,8 +63,8 @@ Write-Host "`n[5/5] Setup Complete!" -ForegroundColor Green
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""
 Write-Host "NEXT STEPS:" -ForegroundColor Yellow
-Write-Host "1. Edit backend\.env and add your GEMINI_API_KEY" -ForegroundColor White
-Write-Host "   Get one from: https://makersuite.google.com/app/apikey" -ForegroundColor Gray
+Write-Host "1. Edit backend\.env and add your OPENROUTER_API_KEY" -ForegroundColor White
+Write-Host "   Get one from: https://openrouter.ai/keys" -ForegroundColor Gray
 Write-Host ""
 Write-Host "2. Start BACKEND (PowerShell window 1):" -ForegroundColor White
 Write-Host "   cd backend" -ForegroundColor Gray
