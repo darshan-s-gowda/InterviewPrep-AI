@@ -54,12 +54,24 @@ class WorkflowTests(unittest.TestCase):
     def test_failed_scoring_and_retry(self):
         self.assertEqual(self.post("start-session", num_questions=0).status_code, 400)
         data = self.start()
-        for invalid in ["{}", "invalid", '{"score":101}']:
+        for invalid in ["{}", "invalid", '{"score":101,"feedback":"Invalid"}',
+                        '{"score":50}', '{"score":true,"feedback":"Invalid"}']:
             self.ai.return_value = invalid
             self.assertEqual(self.post("submit-answer", **data).status_code, 503)
         self.assertEqual(self.post("complete-session/1").status_code, 400)
-        self.ai.return_value = '{"score":0}'
+        self.ai.return_value = '{"score":0,"feedback":"Unrelated to question"}'
         self.assertEqual(self.post("submit-answer", **data).json["evaluation"]["score"], 0)
+
+    def test_formatted_feedback(self):
+        data = self.start()
+        self.ai.return_value = (
+            '```JSON\n{"score":"83/100","feedback":"Clear example",'
+            '"strengths":"Specific","weaknesses":null}\n```'
+        )
+        ev = self.post("submit-answer", **data).json["evaluation"]
+        self.assertEqual(ev["score"], 83)
+        self.assertEqual(ev["strengths"], ["Specific"])
+        self.assertEqual(ev["weaknesses"], [])
 
     @patch("routes.resume_routes.extract_text_from_pdf", return_value="experience " * 10)
     def test_resume(self, extract):

@@ -95,7 +95,7 @@ def create_app():
     @app.route("/api/health")
     def health_check():
         """Simple endpoint to verify the API is running."""
-        return {"status": "healthy", "message": "InterviewPrep AI API is running! 🚀"}
+        return {"status": "healthy", "revision": os.getenv("RENDER_GIT_COMMIT", "")[:12], "message": "InterviewPrep AI API is running! 🚀"}
 
     # The container serves the Vite build and API on the same origin.
     dist = os.getenv("FRONTEND_DIST")

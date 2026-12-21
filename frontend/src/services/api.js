@@ -46,7 +46,7 @@ export default api
 export const interviewAPI = {
   generateQuestions: (data) => api.post('/interview/generate-questions', data),
   startSession: (data) => api.post('/interview/start-session', data),
-  submitAnswer: (data) => api.post('/interview/submit-answer', data),
+  submitAnswer: (data) => api.post('/interview/submit-answer', data, { timeout: 75000 }),
   completeSession: (sessionId) => api.post(`/interview/complete-session/${sessionId}`),
   getSession: (sessionId) => api.get(`/interview/session/${sessionId}`),
   getSessions: (params) => api.get('/interview/sessions', { params }),
